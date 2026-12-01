@@ -1,9 +1,14 @@
 import { Toaster } from '@/components/ui/toaster'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import '.././globals.css'
-import { Inter } from 'next/font/google'
+import { Inter, JetBrains_Mono, Sora } from 'next/font/google'
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
+const sora = Sora({ subsets: ['latin'], variable: '--font-sora' })
+const jetbrains = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains',
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://bizflow.dev'),
@@ -15,45 +20,24 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  themeColor: '#05070d',
+  colorScheme: 'dark',
+}
+
 export default function HomeLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
-        <div className="">
-          <div className="bg-white rounded">{children}</div>
-          <Toaster />
-        </div>
+    <html lang="en" className="dark" style={{ colorScheme: 'dark' }}>
+      <body
+        className={`${inter.variable} ${sora.variable} ${jetbrains.variable} ${inter.className} bg-[#05070d] antialiased`}
+      >
+        {children}
+        <Toaster />
       </body>
     </html>
   )
 }
-
-
-
-
-// import { Toaster } from '@/components/ui/toaster'
-// import '.././globals.css'
-// import { Inter } from 'next/font/google'
-
-// const inter = Inter({ subsets: ['latin'] })
-
-// export default function HomeLayout({
-//   children,
-// }: {
-//   children: React.ReactNode
-// }) {
-//   return (
-//     <html lang="en">
-//       <body className={inter.className}>
-//         <div className="">
-//           <div className="bg-white rounded">{children}</div>
-//           <Toaster />
-//         </div>
-//       </body>
-//     </html>
-//   )
-// }
