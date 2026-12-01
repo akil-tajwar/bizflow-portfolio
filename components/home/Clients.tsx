@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useScrollFade } from './useScrollFade'
+import { SectionHeader } from './ui'
 
 const clients = [
   { id: 1, name: 'Ispahani', logo: '/ispahani.png' },
@@ -13,66 +13,52 @@ const clients = [
   { id: 7, name: 'Taha Group', logo: '/taha-group-logo.png' },
 ]
 
-export default function Clients() {
-  useScrollFade()
-
+function Row({ reverse = false }: { reverse?: boolean }) {
+  const set = (suffix: string) => (
+    <div className="flex shrink-0 items-center gap-6 pr-6" key={suffix}>
+      {clients.map((c) => (
+        <div
+          key={`${c.id}-${suffix}`}
+          className="group flex h-24 w-52 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/90 p-5 transition-all duration-300 hover:-translate-y-2 hover:border-blue-400 hover:bg-white hover:shadow-[0_20px_50px_-10px_rgba(37,99,235,0.6)]"
+        >
+          <div className="relative h-full w-full">
+            <Image
+              src={c.logo}
+              alt={c.name}
+              fill
+              sizes="200px"
+              className="object-contain transition-transform duration-300 group-hover:scale-110"
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
   return (
-    <section id="clients" className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center mb-14 fade-in">
-          <span
-            className="inline-block text-xs font-semibold tracking-widest uppercase mb-4 px-4 py-1.5 rounded-full"
-            style={{
-              color: 'var(--accent)',
-              background: 'rgba(37,99,235,0.08)',
-              fontFamily: 'Sora, sans-serif',
-            }}
-          >
-            Trusted By
-          </span>
-          <h2
-            className="text-3xl lg:text-4xl font-bold mb-4"
-            style={{ color: 'var(--primary)', fontFamily: 'Sora, sans-serif' }}
-          >
-            Our Happy Clients
-          </h2>
-          <p className="text-gray-500 max-w-md mx-auto text-base leading-relaxed">
-            Businesses across industries trust BizFlow to power their operations
-            and drive growth.
-          </p>
-        </div>
+    <div className="bf-marquee-pause overflow-hidden py-3">
+      <div className={`flex w-max ${reverse ? 'bf-marquee-rev-slow' : 'bf-marquee-slow'}`}>
+        {set('a')}
+        {set('b')}
+        {set('c')}
+      </div>
+    </div>
+  )
+}
 
-        {/* Clients Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {clients.map((client, index) => (
-            <div
-              key={client.id}
-              className={`fade-in stagger-${(index % 4) + 1} group flex items-center justify-center p-6 rounded-2xl transition-all duration-300 cursor-default`}
-              style={{ border: '1px solid #e8edf5' }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(37,99,235,0.3)'
-                e.currentTarget.style.boxShadow =
-                  '0 8px 30px rgba(37,99,235,0.08)'
-                e.currentTarget.style.transform = 'translateY(-4px)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = '#e8edf5'
-                e.currentTarget.style.boxShadow = 'none'
-                e.currentTarget.style.transform = 'translateY(0)'
-              }}
-            >
-              <div className="relative w-full h-12">
-                <Image
-                  src={client.logo}
-                  alt={client.name}
-                  fill
-                  className="object-contain transition-all duration-300 group-hover:scale-110"
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+export default function Clients() {
+  return (
+    <section id="clients" className="relative py-24 lg:py-36">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <SectionHeader
+          index="04"
+          tag="Trusted By"
+          title="Our Happy Clients"
+          description="Businesses across industries trust BizFlow to power their operations and drive growth."
+        />
+      </div>
+      <div className="relative [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+        <Row />
+        <Row reverse />
       </div>
     </section>
   )

@@ -1,7 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
+import { AnimatePresence, motion } from 'framer-motion'
+import { scrollToSection } from './ui'
 
 const navLinks = [
   { label: 'Home', href: '#home' },
@@ -12,143 +14,167 @@ const navLinks = [
   { label: 'Contact', href: '#contact' },
 ]
 
-export default function Navbar() {
+export default function Navbar({
+  active,
+  ready,
+}: {
+  active: string
+  ready: boolean
+}) {
   const [scrolled, setScrolled] = useState(false)
-  const [activeSection, setActiveSection] = useState('home')
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 60)
-
-      // Track active section
-      const sections = [
-        'home',
-        'services',
-        'about',
-        'portfolio',
-        'clients',
-        'contact',
-      ]
-      for (const section of [...sections].reverse()) {
-        const el = document.getElementById(section)
-        if (el && window.scrollY >= el.offsetTop - 120) {
-          setActiveSection(section)
-          break
-        }
-      }
-    }
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    const onScroll = () => setScrolled(window.scrollY > 40)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const handleNavClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    href: string
-  ) => {
-    e.preventDefault()
-    const target = document.querySelector(href)
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  useEffect(() => {
+    document.documentElement.style.overflow = menuOpen ? 'hidden' : ''
+    return () => {
+      document.documentElement.style.overflow = ''
     }
+  }, [menuOpen])
+
+  const go = (href: string) => {
     setMenuOpen(false)
+    window.setTimeout(() => scrollToSection(href), menuOpen ? 250 : 0)
   }
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-400 ${
-        scrolled
-          ? 'bg-white/95 backdrop-blur-md shadow-lg shadow-blue-900/10'
-          : 'bg-white shadow-sm'
-      }`}
-    >
-      <nav className="max-w-7xl mx-auto px-3 flex items-center justify-between h-20 lg:h-24">
-        {/* Logo */}
-        <a
-          href="#home"
-          onClick={(e) => handleNavClick(e, '#home')}
-          className="flex items-center gap-2.5 group"
-        >
-          <Image
-            src="/logo.png"
-            alt="BizFlow Logo"
-            width={100}
-            height={100}
-            className="w-20 h-20 lg:w-33 lg:h-33 object-contain group-hover:scale-105 transition-transform duration-300"
-          />
-        </a>
-
-        {/* Desktop Nav Links */}
-        <ul className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => {
-            const sectionId = link.href.replace('#', '')
-            const isActive = activeSection === sectionId
-            return (
-              <li key={link.label}>
-                <a
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
-                  className={`relative px-4 py-2 text-sm font-medium transition-all duration-300 rounded-md group ${
-                    isActive
-                      ? 'text-blue-600'
-                      : 'text-gray-700 hover:text-blue-600'
-                  }`}
-                  style={{ fontFamily: 'Sora, sans-serif' }}
-                >
-                  {link.label}
-                  <span
-                    className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 bg-blue-600 rounded-full transition-all duration-300 ${
-                      isActive ? 'w-5' : 'w-0 group-hover:w-5'
-                    }`}
-                  />
-                </a>
-              </li>
-            )
-          })}
-        </ul>
-
-        {/* Mobile Hamburger */}
-        <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="md:hidden p-2 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors"
-          aria-label="Toggle menu"
-        >
-          <div className="w-5 h-4 flex flex-col justify-between">
-            <span
-              className={`block h-0.5 bg-current rounded-full transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-1.5' : ''}`}
-            />
-            <span
-              className={`block h-0.5 bg-current rounded-full transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`}
-            />
-            <span
-              className={`block h-0.5 bg-current rounded-full transition-all duration-300 ${menuOpen ? '-rotate-45 -translate-y-2' : ''}`}
-            />
-          </div>
-        </button>
-      </nav>
-
-      {/* Mobile Menu */}
-      <div
-        className={`md:hidden overflow-hidden transition-all duration-300 bg-white border-t border-gray-100 ${
-          menuOpen ? 'max-h-64 opacity-100' : 'max-h-0 opacity-0'
+    <>
+      <motion.header
+        initial={{ y: -90, opacity: 0 }}
+        animate={ready ? { y: 0, opacity: 1 } : { y: -90, opacity: 0 }}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        className={`fixed inset-x-0 top-0 z-[60] transition-all duration-500 ${
+          scrolled
+            ? 'border-b border-white/10 bg-[#05070d]/70 py-2 backdrop-blur-xl'
+            : 'bg-transparent py-4'
         }`}
       >
-        <ul className="px-6 py-4 flex flex-col gap-1">
-          {navLinks.map((link) => (
-            <li key={link.label}>
-              <a
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className="block px-4 py-3 text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200"
-                style={{ fontFamily: 'Sora, sans-serif' }}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </header>
+        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8">
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault()
+              go('#home')
+            }}
+            className="group flex items-center gap-3"
+            aria-label="BizFlow home"
+          >
+            <span className="rounded-xl bg-white p-1 shadow-[0_0_24px_rgba(37,99,235,0.45)] transition-transform duration-500 group-hover:rotate-[360deg]">
+              <Image
+                src="/logo.png"
+                alt="BizFlow Logo"
+                width={44}
+                height={44}
+                className="h-10 w-10 object-contain"
+                priority
+              />
+            </span>
+            <span className="hidden font-sora text-lg font-bold tracking-tight text-white sm:block">
+              BIZFLOW
+              <span className="text-blue-500">.</span>
+            </span>
+          </a>
+
+          <ul className="hidden items-center gap-1 md:flex">
+            {navLinks.map((link) => {
+              const id = link.href.slice(1)
+              const on = active === id
+              const isContact = id === 'contact'
+              return (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      go(link.href)
+                    }}
+                    className={`relative block rounded-full px-4 py-2 font-sora text-sm font-medium transition-colors ${
+                      isContact
+                        ? 'ml-2 bg-blue-600 text-white shadow-[0_0_24px_-4px_rgba(37,99,235,0.9)] hover:bg-blue-500'
+                        : on
+                          ? 'text-white'
+                          : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {on && !isContact && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        className="absolute inset-0 -z-10 rounded-full border border-white/10 bg-white/10"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                    {link.label}
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+
+          <button
+            aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((o) => !o)}
+            className="relative z-[70] flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white md:hidden"
+          >
+            <div className="flex w-5 flex-col gap-[5px]">
+              <span
+                className={`block h-0.5 rounded-full bg-current transition-all duration-300 ${menuOpen ? 'translate-y-[7px] rotate-45' : ''}`}
+              />
+              <span
+                className={`block h-0.5 rounded-full bg-current transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`}
+              />
+              <span
+                className={`block h-0.5 rounded-full bg-current transition-all duration-300 ${menuOpen ? '-translate-y-[7px] -rotate-45' : ''}`}
+              />
+            </div>
+          </button>
+        </nav>
+      </motion.header>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="fixed inset-0 z-[65] flex flex-col justify-center bg-[#05070d]/95 px-8 backdrop-blur-2xl md:hidden"
+            initial={{ clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
+            animate={{ clipPath: 'circle(150% at calc(100% - 44px) 44px)' }}
+            exit={{ clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
+            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+          >
+            <ul className="space-y-2">
+              {navLinks.map((link, i) => (
+                <motion.li
+                  key={link.label}
+                  initial={{ opacity: 0, x: -40 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.25 + i * 0.06, duration: 0.5 }}
+                >
+                  <a
+                    href={link.href}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      go(link.href)
+                    }}
+                    className={`flex items-baseline gap-4 py-2 font-sora text-4xl font-bold ${
+                      active === link.href.slice(1) ? 'text-blue-400' : 'text-white'
+                    }`}
+                  >
+                    <span className="font-code text-xs text-blue-500">
+                      0{i + 1}
+                    </span>
+                    {link.label}
+                  </a>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   )
 }

@@ -1,198 +1,137 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-import Image from 'next/image'
+import { motion } from 'framer-motion'
+import { CountUp, Magnetic, ScrambleText, scrollToSection } from './ui'
 
-export default function Hero() {
-  const heroRef = useRef<HTMLElement>(null)
+const EASE = [0.22, 1, 0.36, 1] as const
 
-  useEffect(() => {
-    const el = heroRef.current
-    if (!el) return
-    // Trigger fade-in on mount
-    setTimeout(() => {
-      el.querySelectorAll('.hero-fade').forEach((node, i) => {
-        setTimeout(() => {
-          ;(node as HTMLElement).style.opacity = '1'
-          ;(node as HTMLElement).style.transform = 'translateY(0)'
-        }, i * 150)
-      })
-    }, 100)
-  }, [])
+const stats = [
+  { value: 30, suffix: '+', label: 'Years Experience' },
+  { value: 98, suffix: '%', label: 'Client Satisfaction' },
+  { value: 24, suffix: '/7', label: 'Expert Support' },
+]
 
-  const handleScrollTo = (href: string) => {
-    const el = document.querySelector(href)
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+function Line({
+  children,
+  delay,
+  ready,
+  className = '',
+}: {
+  children: React.ReactNode
+  delay: number
+  ready: boolean
+  className?: string
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 36, filter: 'blur(10px)' }}
+      animate={ready ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
+      transition={{ duration: 0.9, delay, ease: EASE }}
+    >
+      {children}
+    </motion.div>
+  )
+}
 
+export default function Hero({ ready }: { ready: boolean }) {
   return (
     <section
       id="home"
-      ref={heroRef}
-      className="relative min-h-screen flex items-center overflow-hidden"
-      style={{
-        background:
-          'linear-gradient(135deg, #0f1e3d 0%, #1a3a6b 50%, #1e4a8a 100%)',
-      }}
+      className="relative flex min-h-screen items-center overflow-hidden"
     >
-      {/* Background image overlay */}
-      <div className="absolute inset-0">
-        <Image
-          src="/monitors.png"
-          alt="Business Operations Background"
-          fill
-          className="object-cover opacity-20"
-          priority
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(135deg, rgba(15,30,61,0.85) 0%, rgba(26,58,107,0.75) 100%)',
-          }}
-        />
-      </div>
-
-      {/* Decorative elements */}
-      <div
-        className="absolute top-20 right-10 w-72 h-72 rounded-full opacity-5"
-        style={{ background: 'radial-gradient(circle, #60a5fa, transparent)' }}
-      />
-      <div
-        className="absolute bottom-20 left-10 w-48 h-48 rounded-full opacity-5"
-        style={{ background: 'radial-gradient(circle, #93c5fd, transparent)' }}
-      />
-
-      {/* Grid pattern */}
-      <div
-        className="absolute inset-0 opacity-5"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)',
-          backgroundSize: '60px 60px',
-        }}
-      />
-
-      <div className="relative max-w-7xl mx-auto px-6 lg:px-8 py-32 lg:py-40 w-full">
+      <div className="relative mx-auto w-full max-w-7xl px-6 py-32 lg:px-8 lg:py-40">
         <div className="max-w-3xl">
-          {/* Badge */}
-          <div
-            className="hero-fade inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold mb-6 border"
-            style={{
-              opacity: 0,
-              transform: 'translateY(20px)',
-              transition: 'opacity 0.6s ease, transform 0.6s ease',
-              background: 'rgba(37,99,235,0.2)',
-              borderColor: 'rgba(59,130,246,0.4)',
-              color: '#93c5fd',
-              fontFamily: 'Sora, sans-serif',
-            }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-            Enterprise ERP & AI Solutions
-          </div>
+          <Line delay={0.1} ready={ready}>
+            <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-2 font-code text-xs uppercase tracking-[0.18em] text-blue-300">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-blue-400" />
+              </span>
+              {'<'} Enterprise ERP &amp; AI Solutions {'/>'}
+            </div>
+          </Line>
 
-          {/* Heading */}
-          <h1
-            className="hero-fade text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6"
-            style={{
-              opacity: 0,
-              transform: 'translateY(20px)',
-              transition: 'opacity 0.6s ease, transform 0.6s ease',
-              fontFamily: 'Sora, sans-serif',
-            }}
-          >
-            Transform Your{' '}
-            <span
-              className="text-transparent bg-clip-text"
-              style={{
-                backgroundImage: 'linear-gradient(135deg, #60a5fa, #34d399)',
-              }}
-            >
-              Business Operations
-            </span>
+          <h1 className="mb-8 font-sora text-5xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl">
+            <Line delay={0.25} ready={ready}>
+              Transform Your
+            </Line>
+            <Line delay={0.4} ready={ready}>
+              <span className="bf-gradient-text">
+                <ScrambleText text="Business" start={ready} delay={600} />{' '}
+                <ScrambleText text="Operations" start={ready} delay={900} duration={1600} />
+              </span>
+            </Line>
           </h1>
 
-          {/* Subtext */}
-          <p
-            className="hero-fade text-lg lg:text-xl text-blue-100/80 mb-10 max-w-xl leading-relaxed"
-            style={{
-              opacity: 0,
-              transform: 'translateY(20px)',
-              transition: 'opacity 0.6s ease, transform 0.6s ease',
-            }}
-          >
-            Streamline, automate, and optimize with our comprehensive ERP
-            solutions, business intelligence, and AI-powered automation.
-          </p>
+          <Line delay={0.6} ready={ready}>
+            <p className="mb-10 max-w-xl text-lg leading-relaxed text-slate-300 lg:text-xl">
+              Streamline, automate, and optimize with our comprehensive ERP
+              solutions, business intelligence, and AI-powered automation.
+            </p>
+          </Line>
 
-          {/* CTA Buttons */}
-          <div
-            className="hero-fade flex flex-wrap gap-4"
-            style={{
-              opacity: 0,
-              transform: 'translateY(20px)',
-              transition: 'opacity 0.6s ease, transform 0.6s ease',
-            }}
-          >
-            <button
-              onClick={() => handleScrollTo('#services')}
-              className="bg-white text-blue-600 font-semibold px-6 py-3 rounded-md hover:bg-blue-50 transition"
-            >
-              Our Services
-            </button>
-            <button
-              onClick={() => handleScrollTo('#contact')}
-              className="bg-blue-600 text-white font-semibold px-6 py-3 rounded-md hover:bg-blue-700 transition"
-            >
-              Contact Us
-            </button>
-          </div>
+          <Line delay={0.75} ready={ready} className="flex flex-wrap gap-4">
+            <Magnetic>
+              <button
+                onClick={() => scrollToSection('#services')}
+                className="group relative overflow-hidden rounded-xl bg-white px-7 py-3.5 font-sora text-sm font-semibold text-blue-700 transition-transform hover:scale-[1.03]"
+              >
+                <span className="relative z-10">Our Services</span>
+                <span className="absolute inset-0 -translate-x-full bg-blue-100 transition-transform duration-500 group-hover:translate-x-0" />
+              </button>
+            </Magnetic>
+            <Magnetic>
+              <button
+                onClick={() => scrollToSection('#contact')}
+                className="group relative overflow-hidden rounded-xl bg-blue-600 px-7 py-3.5 font-sora text-sm font-semibold text-white shadow-[0_0_40px_-8px_rgba(37,99,235,1)] transition-transform hover:scale-[1.03]"
+              >
+                <span className="relative z-10 flex items-center gap-2">
+                  Contact Us
+                  <span className="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+                <span className="absolute inset-0 -translate-x-full bg-blue-500 transition-transform duration-500 group-hover:translate-x-0" />
+              </button>
+            </Magnetic>
+          </Line>
 
-          {/* Stats Row */}
-          <div
-            className="hero-fade mt-16 flex flex-wrap gap-8"
-            style={{
-              opacity: 0,
-              transform: 'translateY(20px)',
-              transition: 'opacity 0.6s ease, transform 0.6s ease',
-            }}
-          >
-            {[
-              { value: '30+', label: 'Years Experience' },
-              { value: '98%', label: 'Client Satisfaction' },
-              { value: '24/7', label: 'Expert Support' },
-            ].map((stat) => (
-              <div key={stat.label} className="flex items-center gap-3">
+          <Line delay={0.95} ready={ready} className="mt-16 flex flex-wrap gap-x-10 gap-y-6">
+            {stats.map((s, i) => (
+              <div key={s.label} className="flex items-center gap-10">
                 <div>
-                  <div
-                    className="text-2xl font-bold text-white"
-                    style={{ fontFamily: 'Sora, sans-serif' }}
-                  >
-                    {stat.value}
+                  <div className="font-sora text-3xl font-bold text-white">
+                    <CountUp to={s.value} suffix={s.suffix} start={ready} />
                   </div>
-                  <div className="text-sm text-blue-200/70">{stat.label}</div>
+                  <div className="font-code text-[11px] uppercase tracking-widest text-slate-400">
+                    {s.label}
+                  </div>
                 </div>
-                <div className="w-px h-10 bg-blue-400/20 last:hidden" />
+                {i < stats.length - 1 && (
+                  <div className="hidden h-10 w-px bg-white/10 sm:block" />
+                )}
               </div>
             ))}
-          </div>
+          </Line>
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-blue-200/50 cursor-pointer"
-        onClick={() => handleScrollTo('#services')}
+      <motion.button
+        onClick={() => scrollToSection('#services')}
+        aria-label="Scroll to services"
+        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 text-slate-400"
+        initial={{ opacity: 0 }}
+        animate={ready ? { opacity: 1 } : {}}
+        transition={{ delay: 1.6 }}
       >
-        <span
-          className="text-xs tracking-widest uppercase"
-          style={{ fontFamily: 'Sora, sans-serif' }}
-        >
-          Scroll
+        <span className="font-code text-[10px] uppercase tracking-[0.3em]">Scroll</span>
+        <span className="relative h-12 w-px overflow-hidden bg-white/15">
+          <motion.span
+            className="absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-blue-400 to-transparent"
+            animate={{ y: [-20, 50] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+          />
         </span>
-        <div className="w-px h-8 bg-gradient-to-b from-blue-400/40 to-transparent animate-pulse" />
-      </div>
+      </motion.button>
     </section>
   )
 }
