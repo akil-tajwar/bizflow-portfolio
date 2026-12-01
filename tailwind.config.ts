@@ -9,6 +9,10 @@ export default {
   ],
   theme: {
   	extend: {
+  		fontFamily: {
+  			sora: ['var(--font-sora)', 'system-ui', 'sans-serif'],
+  			code: ['var(--font-jetbrains)', 'ui-monospace', 'SFMono-Regular', 'monospace']
+  		},
   		colors: {
   			background: 'var(--background)',
   			foreground: 'var(--foreground)',
